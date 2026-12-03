@@ -182,7 +182,81 @@ public onNavBack(): void {
 const code20 = 
 `import History from "sap/ui/core/routing/History";`;
 
+const code21 = 
+`
+"outbounds" : {
+    "SalesOrderApp" : {
+        "semanticObject" : "SalesOrder",
+        "action" : "Manage"
+    }
+}
+`;
 
+const code22 = 
+`
+"crossNavigation" : {
+    "inbounds" : {
+        "MyApp-Manage" : {
+            "semanticObject" : "MyApp",
+            "action" : "Manage",
+            "title" : "{{MyApp-Manage.flpTitle}}",
+            "subTitle" : "{{MyApp-Manage.flpSubTitle}}",
+            "signature" : {
+                "parameters" : {},
+                "additionalParameters" : "allowed"
+            }
+        }
+    },
+    "outbounds" : {
+        "SalesOrderApp" : {
+            "semanticObject" : "SalesOrder",
+            "action" : "Manage"
+        }
+    }
+}
+`;
+
+
+const code23 = 
+`intentBasedNavigation : async function {
+    const oContainer = window.sap?.ushell?.Container ;
+
+    const semanticObject = "SalesOrder";
+    const action = "Manage";
+
+    if(!oContainer){
+        console.log("Open this app in Fiori Launchpad to use the Intent-based Navigation");
+    }
+
+    try{
+        const oNavigation = await oContainer.getServiceAsync("Navigation");
+        await oNavigation.navigate({
+            target : {semanticObject, action}
+        });
+    }
+    catch(error){
+        console.log("Unable to Navigate to the Target Application", error);
+    }
+}
+`;
+
+
+const code24 = 
+`intentBasedNavigation : function () {
+
+    const oCrossAppNavigator = sap.ushell.Container.getService("CrossApplicationNavigation");
+
+    oCrossAppNavigator.toExternal({
+        target: {
+            semanticObject: "SalesOrder",
+            action: "Manage"
+        },
+        params: {
+        }
+    });
+
+}
+`;
 
 
 
@@ -201,7 +275,18 @@ const code20 =
 
         <h2 className="text-4xl">Different types of Routing</h2>
 
-        <h3 className="text-3xl">1. Static Routing</h3>
+        <ul className="list-decimal ml-6">
+            <li className="wrap-break-word text-blue-400"><a href="#StaticRouting">Static Routing</a></li>
+            <li className="wrap-break-word text-blue-400"><a href="#ParameterizedRouting">Parameterized Routing</a></li>
+            <li className="wrap-break-word text-blue-400"><a href="#QueryParameterRouting">Query Parameter Routing</a></li>
+            <li className="wrap-break-word text-blue-400"><a href="#IntentBasedNavigation">Intent Based Navigation</a></li>
+        </ul>
+
+
+
+
+
+        <h3 id="StaticRouting" className="mt-20 text-3xl text-pink-500">1. Static Routing</h3>
         <ul className="list-disc ml-6">
             <li>Static routing in UI5 is a routing mechanism where navigation happens without passing any parameters, and a fixed view is loaded based on a predefined URL pattern.</li>
             <li>It is triggered automatically on app load.</li>
@@ -283,7 +368,7 @@ const code20 =
 
 
 
-        <h3 className="text-3xl">2. Parameterized Routing (Dynamic Routing)</h3>
+        <h3 id="ParameterizedRouting" className="mt-20 text-3xl text-pink-500">2. Parameterized Routing (Dynamic Routing)</h3>
 
         <p>In Parameterized Routing, we pass the parameters in the URL.</p>
         
@@ -317,7 +402,7 @@ const code20 =
 
 
 
-        <h3 className="text-3xl">3. Query Parameter Routing (Dynamic Routing)</h3>
+        <h3 id="QueryParameterRouting" className="mt-20 text-3xl text-pink-500">3. Query Parameter Routing (Dynamic Routing)</h3>
 
         <p>In Query Parameter Routing, parameters are passed as query strings in the URL.</p>
         
@@ -349,7 +434,7 @@ const code20 =
 
 
 
-        <h3 className="text-3xl">How to Navigate Back using back button ..?</h3>
+        <h3 className="text-3xl mt-20">How to Navigate Back using back button ..?</h3>
 
         <p>We can enable the Back button on Page by defining <span className="text-gray-950 font-semibold">showNavButton and navButtonPress properties</span> like - </p>
 
@@ -368,6 +453,55 @@ const code20 =
             <CodeSnippet code={code20} language="typescript" title="View2.controller.ts" />
         </div>
 
+
+
+
+
+
+
+        <h3 id="IntentBasedNavigation" className="mt-20 text-3xl text-pink-500">4. Intent Based Navigation</h3>
+
+        <p className="text-1xl wrap-break-word">It is a navigaiton mechanism that allows users to navigation <span className="text-gray-950 font-semibold wrap-break-word">from one application to other application</span> based on a specific business intent <span className="text-gray-950 font-semibold wrap-break-word">(Semantic Object and Action)</span> rather than directly navigating to particular URL of the application.</p>
+
+        <p className="text-1xl wrap-break-word">Below are the steps to achieve the same -</p>
+
+
+
+        <h4 className="text-2xl text-black wrap-break-word">Step 1 - Define Semantic Objects</h4>
+
+
+        <p className="text-1xl wrap-break-word">If you want to navigate to <span className="text-gray-950 font-semibold wrap-break-word">another target application named Sales Order</span>, whose <span className="text-gray-950 font-semibold wrap-break-word">Semantic Object is SalesOrder</span> and <span className="text-gray-950 font-semibold wrap-break-word">Action is Manage</span>, you can define the corresponding navigation intent in the <span className="text-gray-950 font-semibold wrap-break-word">source application's manifest.json</span> file under <span className="text-gray-950 font-semibold wrap-break-word">crossNavigation - outbounds</span>, as shown below :</p>
+
+        <div>
+            <CodeSnippet code={code21} language="json" title="manifest.json" />
+        </div>
+
+        <p className="text-1xl wrap-break-word">So your Cross Navigation section looks like -</p>
+
+        <div>
+            <CodeSnippet code={code22} language="json" title="manifest.json" />
+        </div>
+
+
+
+        <h4 className="text-2xl text-black wrap-break-word">Step 2 - Define navigation functionality</h4>
+
+        <p className="text-1xl wrap-break-word">We can use the below logic -</p>
+
+        <div>
+            <CodeSnippet code={code23} language="javascript" title="Controller.js" />
+        </div>
+        
+        <p className="text-1xl wrap-break-word">OR</p>
+
+        <div>
+            <CodeSnippet code={code24} language="javascript" title="Controller.js" />
+        </div>
+
+
+
+
+        
 
 
         <span className="text-gray-950 font-semibold">!!!! Done !!!!</span>

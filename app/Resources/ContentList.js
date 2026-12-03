@@ -33,7 +33,7 @@ export const fiori = [
         title : "Routing And Navigation",
         link : "/blogs/fiori/RoutingNavigation",
         topic: "Routing Navigation",
-        tag : "Routing Navigation"
+        tag : "Routing Navigation Intent based"
     },
     {
         title : "oData v4 Service as Model",

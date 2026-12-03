@@ -26,6 +26,9 @@ const page = () => {
         <h4 className="text-2xl text-black wrap-break-word">Heading 3</h4>
 
 
+        {/* mt-20 is separator class */}
+
+
         <span className="text-gray-950 font-semibold wrap-break-word">Bold Content</span>
 
         <ul className="list-disc ml-6">
